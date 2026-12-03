@@ -30,9 +30,9 @@ function enterFinalGuess(game: Session): Session {
 export default function Undercover() {
   const [en, setEnglish] = useState(localStorage.getItem(languageKey) === 'en')
   const l = (id: string, english: string) => en ? english : id
-  const [names, setNames] = useState(['', '', '', '', ''])
-  const [roles, setRoles] = useState({ civilian: '3', undercover: '1', white: '1' })
-  const [countInput, setCountInput] = useState('5')
+  const [names, setNames] = useState(['', '', ''])
+  const [roles, setRoles] = useState({ civilian: '2', undercover: '1', white: '0' })
+  const [countInput, setCountInput] = useState('3')
   const [custom, setCustom] = useState(() => load<Pair[]>(pairsKey, []))
   const [pair, setPair] = useState<Pair>(['', ''])
   const [pairFeedback, setPairFeedback] = useState<'saved' | 'invalid' | 'duplicate'>()

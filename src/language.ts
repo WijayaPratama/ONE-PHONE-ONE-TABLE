@@ -8,6 +8,7 @@ export function setLanguage(value: Language) {
 }
 
 const english: Record<string, string> = {
+  "Tim Warga harus lebih banyak daripada Tim Werewolf.": "The Villager team must outnumber the Werewolf team.",
   "masukkan nama": "enter name",
   "Jumlah pemain": "Number of players",
   "Masukkan jumlah pemain antara 6 dan 30.": "Enter a player count between 6 and 30.",

@@ -20,6 +20,11 @@ export const blankComposition = (): Record<RoleId, number> => Object.fromEntries
 export const isWolf = (role?: RoleId) => role === 'werewolf' || role === 'alpha' || role === 'wolfcub'
 export const teamOf = (role?: RoleId) => roles.find(entry => entry.id === role)?.team
 
+export function hasVillageMajority(composition: Record<RoleId, number>) {
+  const count = (team: RoleDefinition['team']) => roles.reduce((total, role) => total + (role.team === team ? composition[role.id] : 0), 0)
+  return count('Desa') > count('Werewolf')
+}
+
 export function recommendedPreset(count: number): Record<RoleId, number> {
   const result = blankComposition()
   result.werewolf = count >= 10 ? 3 : 2
