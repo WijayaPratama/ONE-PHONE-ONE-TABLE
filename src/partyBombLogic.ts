@@ -40,24 +40,22 @@ export function createMission(difficulty: Difficulty, agents: number, random = M
   const used = new Set<string>()
   function positionsForAgents() { return Array.from({ length: agents }, (_, i) => (i + offset) % agents) }
 
-  const serialDigits = [...serial].map(Number)
-  const reference = index(positions.length)
-  const order = index(targets.length)
-  const uniqueColors = colors.filter(color => wires.filter(wire => wire === color).length === 1)
-  const uniqueColor = uniqueColors[index(uniqueColors.length)]
-  const formulas = [
-    { family: 'target', value: targets[order] + 1, rule: `nomor posisi Kabel ke-${order + 1}` },
-    index(2) === 0
-      ? { family: 'arithmetic', value: (serialDigits[0] + serialDigits[2]) % 10, rule: 'satuan dari jumlah angka pertama dan terakhir nomor seri' }
-      : { family: 'arithmetic', value: Math.abs(reference - targets[order]), rule: `selisih posisi kabel ${wireLabel(reference)} dan Kabel ke-${order + 1}` },
-    index(2) === 0
-      ? { family: 'condition', value: positions.filter(i => i % 2 === 1).length, rule: 'jumlah kabel di posisi genap' }
-      : { family: 'condition', value: positions.filter(i => i < reference).length, rule: `jumlah kabel di atas kabel ${wireLabel(reference)}` },
-    index(2) === 0
-      ? { family: 'serial', value: Math.max(...serialDigits), rule: 'angka terbesar pada nomor seri' }
-      : { family: 'serial', value: (serialDigits[0] + 8) % 10, rule: 'satuan dari angka pertama nomor seri ditambah 8' },
+  const [firstDigit, middleDigit, lastDigit] = [...serial].map(Number)
+  const serialDigits = [firstDigit, middleDigit, lastDigit]
+  const comparisons = [
+    { values: [firstDigit, middleDigit], label: 'angka pertama dan tengah' },
+    { values: [firstDigit, lastDigit], label: 'angka pertama dan terakhir' },
+    { values: [middleDigit, lastDigit], label: 'angka tengah dan terakhir' },
   ]
-  if (uniqueColor) formulas.push({ family: 'letter', value: wires.indexOf(uniqueColor) + 1, rule: `posisi kabel ${uniqueColor}` })
+  const sum = comparisons[index(comparisons.length)]
+  const difference = comparisons[index(comparisons.length)]
+  const formulas = [
+    { family: 'sum', value: (sum.values[0] + sum.values[1]) % 10, rule: `angka satuan dari jumlah ${sum.label} nomor seri` },
+    { family: 'difference', value: Math.abs(difference.values[0] - difference.values[1]), rule: `selisih mutlak ${difference.label} nomor seri` },
+    index(2) === 0
+      ? { family: 'extreme', value: Math.max(...serialDigits), rule: 'angka terbesar pada nomor seri' }
+      : { family: 'extreme', value: Math.min(...serialDigits), rule: 'angka terkecil pada nomor seri' },
+  ]
   const pinFacts = Array.from({ length: config.digits }, (_, i) => {
     const [formula] = formulas.splice(index(formulas.length), 1)
     return { family: formula.family, digit: String(formula.value), text: `Digit ke-${i + 1} PIN adalah ${formula.rule}.` }
@@ -107,7 +105,8 @@ export function createMission(difficulty: Difficulty, agents: number, random = M
         ]
       }),
     ].filter(pattern => pattern.allowed.includes(target) && pattern.allowed.length > 1 && pattern.allowed.length < wires.length)
-    const pattern = patterns[index(patterns.length)]
+    const corePatterns = patterns.filter(pattern => pattern.allowed.length <= 3)
+    const pattern = corePatterns[index(corePatterns.length)]
     const core = [fact(pattern.text, pattern.allowed, pattern.family), exclusion(pattern.allowed.filter(i => i !== target))]
     const coreAgents = new Set<number>()
     for (const clue of core) {
@@ -129,7 +128,8 @@ export function createMission(difficulty: Difficulty, agents: number, random = M
     }
     const alternatives = positions.filter(i => i !== target)
     for (let mask = 1; mask < (1 << alternatives.length) - 1; mask++) {
-      extras.push(exclusion(alternatives.filter((_, i) => mask & (1 << i))))
+      const excluded = alternatives.filter((_, i) => mask & (1 << i))
+      if (excluded.length <= 2) extras.push(exclusion(excluded))
     }
   })
   if (targets.length === 2) {

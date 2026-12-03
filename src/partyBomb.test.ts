@@ -15,6 +15,7 @@ it('generates unambiguous cable sequences, PINs and clue hands for every configu
         expect(mission.hands).toHaveLength(agents)
         const sizes = mission.hands.map(hand => hand.length)
         const distributedClues = mission.hands.flat()
+        expect(distributedClues.filter(clue => clue.includes('bukan kabel')).every(clue => clue.split(' maupun ').length <= 2)).toBe(true)
         expect(new Set(distributedClues).size).toBe(distributedClues.length)
         expect(Math.min(...sizes)).toBeGreaterThan(0)
         expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1)
@@ -33,6 +34,8 @@ it('generates unambiguous cable sequences, PINs and clue hands for every configu
           expect(hand.filter(clue => clue.startsWith('Digit')).length).toBeLessThanOrEqual(1)
         }
         expect(new Set(mission.pinFacts.map(fact => fact.family)).size).toBe(config.digits)
+        expect(mission.pinFacts.map(fact => fact.family).sort()).toEqual(config.digits ? ['difference', 'extreme', 'sum'] : [])
+        expect(mission.pinFacts.every(fact => fact.text.includes('nomor seri') && !/kabel/i.test(fact.text))).toBe(true)
         expect(mission.pinFacts.every(fact => /^[0-9]$/.test(fact.digit))).toBe(true)
         expect(mission.pin).toBe(mission.pinFacts.map(fact => fact.digit).join(''))
         expect(solved(mission, config.cuts, true)).toBe(true)
